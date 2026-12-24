@@ -4493,6 +4493,33 @@ fn parse_drop_schema() {
 }
 
 #[test]
+fn parse_create_partitioned_index() {
+    for (sql, expected_if_not_exists) in [
+        ("CREATE PARTITIONED INDEX s.ind(id INT, url TEXT)", false),
+        (
+            "CREATE PARTITIONED INDEX IF NOT EXISTS s.ind(id INT, url TEXT)",
+            true,
+        ),
+    ] {
+        match verified_stmt(sql) {
+            Statement::CreatePartitionedIndex {
+                name,
+                columns,
+                if_not_exists,
+            } => {
+                assert_eq!(name.to_string(), "s.ind");
+                assert_eq!(
+                    columns.iter().map(|c| c.to_string()).collect::<Vec<_>>(),
+                    vec!["id INT", "url TEXT"]
+                );
+                assert_eq!(if_not_exists, expected_if_not_exists);
+            }
+            _ => unreachable!(),
+        }
+    }
+}
+
+#[test]
 fn parse_drop_partitioned_index() {
     let sql = "DROP PARTITIONED INDEX X";
 
