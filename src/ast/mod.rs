@@ -6361,7 +6361,7 @@ impl fmt::Display for Statement {
                     "CREATE PARTITIONED INDEX{} {}({})",
                     if *if_not_exists { " IF NOT EXISTS" } else { "" },
                     name,
-                    display_comma_separated(&columns)
+                    display_comma_separated(columns)
                 )
             }
             Statement::LISTEN { channel } => {
