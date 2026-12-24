@@ -3710,6 +3710,18 @@ pub enum Statement {
     /// ```
     CreateIndex(CreateIndex),
     /// ```sql
+    /// CREATE PARTITIONED INDEX [IF NOT EXISTS] name (columns)
+    /// ```
+    /// CubeStore extension.
+    CreatePartitionedIndex {
+        /// Index name.
+        name: ObjectName,
+        /// Partitioning columns.
+        columns: Vec<ColumnDef>,
+        /// `IF NOT EXISTS` was specified.
+        if_not_exists: bool,
+    },
+    /// ```sql
     /// CREATE ROLE
     /// ```
     /// See [PostgreSQL](https://www.postgresql.org/docs/current/sql-createrole.html)
@@ -6339,6 +6351,19 @@ impl fmt::Display for Statement {
                 }
                 Ok(())
             }
+            Statement::CreatePartitionedIndex {
+                name,
+                columns,
+                if_not_exists,
+            } => {
+                write!(
+                    f,
+                    "CREATE PARTITIONED INDEX{} {}({})",
+                    if *if_not_exists { " IF NOT EXISTS" } else { "" },
+                    name,
+                    display_comma_separated(&columns)
+                )
+            }
             Statement::LISTEN { channel } => {
                 write!(f, "LISTEN {channel}")?;
                 Ok(())
@@ -8485,6 +8510,8 @@ pub enum ObjectType {
     User,
     /// A stream.
     Stream,
+    /// A partitioned index (CubeStore extension).
+    PartitionedIndex,
 }
 
 impl fmt::Display for ObjectType {
@@ -8503,6 +8530,7 @@ impl fmt::Display for ObjectType {
             ObjectType::Type => "TYPE",
             ObjectType::User => "USER",
             ObjectType::Stream => "STREAM",
+            ObjectType::PartitionedIndex => "PARTITIONED INDEX",
         })
     }
 }
